@@ -118,9 +118,9 @@ def main():
     print("  SIMULADOR DE LATÊNCIA")
     print("=" * 60)
     while True:
-        entrada = input("\n  Digite a quantidade de requisições (ou 's' para sair): ")
+        entrada = input("\n  Digite a quantidade de requisições (ou 'sair' para encerrar): ")
         
-        if entrada.lower() == 's':
+        if entrada.strip().lower() in ("sair", "s", "q", "quit", "exit"):
             print("  Encerrando o simulador.")
             break
             
