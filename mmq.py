@@ -131,11 +131,11 @@ def main():
             
             print(f"  Resultados para {req} requisições:")
             if melhor_modelo == "LINEAR":
-                print(f"  -> {lat_lin:.2f} ms (Linear - Recomendado)")
-                print(f"  -> {lat_exp:.2f} ms (Exponencial)")
+                print(f"  -> {lat_lin:.2f} ms | {lat_lin / 1000:.4f} s (Linear - Recomendado)")
+                print(f"  -> {lat_exp:.2f} ms | {lat_exp / 1000:.4f} s (Exponencial)")
             else:
-                print(f"  -> {lat_exp:.2f} ms (Exponencial - Recomendado)")
-                print(f"  -> {lat_lin:.2f} ms (Linear)")
+                print(f"  -> {lat_exp:.2f} ms | {lat_exp / 1000:.4f} s (Exponencial - Recomendado)")
+                print(f"  -> {lat_lin:.2f} ms | {lat_lin / 1000:.4f} s (Linear)")
                 
         except ValueError:
             print("  [Erro] Por favor, digite um número válido.")

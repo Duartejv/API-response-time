@@ -73,7 +73,7 @@ def mostrar_Li_detalhado(x_val, x_pontos, y_pontos):
         Li = calcular_Li(x_val, i, x_pontos)
         parcela = Li * y_pontos[i]
         soma += parcela
-    print(f"\n    P({x_val}) = {soma:.6f}")
+    print(f"\n    P({x_val}) = {soma:.6f} ms")
     return soma
 
 
