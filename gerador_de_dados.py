@@ -2,13 +2,14 @@
 Teste de Carga Simples para APIs
 ================================
 Mede o tempo médio de resposta de uma API variando
-o número de requisições simultâneas.
+o número de requisições simultâneas e gera um gráfico.
 """
 
 import requests
 import time
 import csv
 import os
+import matplotlib.pyplot as plt
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 # ============================================================
@@ -19,17 +20,18 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 URL = "https://jsonplaceholder.typicode.com/posts/1"
 
 # Quantidades de requisições simultâneas para testar
-CARGAS = [5,10,20,30,40,50,60,70,80,90,100,110,120,130,140,150,160,170,180,190,200]
+CARGAS = [5,10]
 # Quantas vezes repetir cada teste (para calcular a média final por carga)
 REPETICOES = 5
 
 # Timeouts e pausas
-TIMEOUT_REQ = 20          # timeout de cada request (segundos)
+TIMEOUT_REQ = 20            # timeout de cada request (segundos)
 PAUSA_ENTRE_CARGAS = 0.5    # pausa entre cargas (segundos)
 
-# Arquivos de saída
-CSV_DETALHADO = "data/resultados_carga_api.csv"
-CSV_RESUMO = "data/resultados_carga_api_media.csv"
+# Pasta de saída e arquivos
+CSV_DETALHADO = os.path.join("data/resultados_carga_api.csv")
+CSV_RESUMO = os.path.join("data/resultados_carga_api_media.csv")
+GRAFICO_SAIDA = os.path.join("graph/grafico_carga_api.png")
 
 # ============================================================
 
@@ -95,7 +97,7 @@ def main():
         # Pausa entre cargas para não sobrecarregar a API
         time.sleep(PAUSA_ENTRE_CARGAS)
 
-    # Exibir tabela final (com a média final por carga)
+    # Exibir tabela final
     print("\n" + "=" * 55)
     print("  TABELA FINAL (copie para sua apresentação)")
     print("=" * 55)
@@ -110,16 +112,50 @@ def main():
         writer.writerow(["requisicoes_simultaneas", "repeticao", "tempo_medio_ms"])
         writer.writerows(resultados_detalhados)
 
-    # Salvar CSV RESUMO (média final por carga) - opcional, mas útil
+    # Salvar CSV RESUMO (média final por carga)
     with open(CSV_RESUMO, "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         writer.writerow(["requisicoes_simultaneas", "tempo_medio_ms"])
         writer.writerows(resultados_resumo)
 
+    # ============================================================
+    # PLOTAGEM DO GRÁFICO
+    # ============================================================
+    
+    # Separando os dados para o gráfico
+    cargas_detalhe = [item[0] for item in resultados_detalhados]
+    tempos_detalhe = [item[2] for item in resultados_detalhados]
+    
+    cargas_media = [item[0] for item in resultados_resumo]
+    tempos_media = [item[1] for item in resultados_resumo]
+
+    plt.figure(figsize=(10, 6))
+
+    # Plota os pontos individuais de cada repetição (pontos cinzas)
+    plt.scatter(cargas_detalhe, tempos_detalhe, color='gray', alpha=0.5, label='Repetições Individuais')
+
+    # Plota a linha de média (linha azul)
+    plt.plot(cargas_media, tempos_media, marker='o', color='blue', linewidth=2, label='Tempo Médio')
+
+    # Customizações do gráfico
+    plt.title('Teste de Carga - Tempo de Resposta da API por Requisições Simultâneas', fontsize=14)
+    plt.xlabel('Número de Requisições Simultâneas', fontsize=12)
+    plt.ylabel('Tempo de Resposta (ms)', fontsize=12)
+    plt.grid(True, linestyle='--', alpha=0.7)
+    plt.legend()
+    plt.tight_layout()
+
+    # Salva o gráfico em arquivo e também mostra na tela
+    plt.savefig(GRAFICO_SAIDA, dpi=300)
+    
     print("\n" + "=" * 55)
     print(f"  Resultados detalhados salvos em: {CSV_DETALHADO}")
     print(f"  Resultados resumo salvos em:     {CSV_RESUMO}")
+    print(f"  Gráfico salvo em:                {GRAFICO_SAIDA}")
     print("=" * 55)
+    
+    # Exibe a janela com o gráfico
+    plt.show()
 
 
 if __name__ == "__main__":
